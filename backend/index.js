@@ -45,10 +45,12 @@ app.use(
 //importing routes
 import userRoutes from "./routes/user.js";
 import adminRoutes from "./routes/admin.js";
+import recordRoutes from "./routes/record.js";
 
 //using routes
 app.use("/api/v1", userRoutes);
 app.use("/api/v1", adminRoutes);
+app.use("/api/v1", recordRoutes);
 
 const PORT = process.env.PORT || 5000;
 
