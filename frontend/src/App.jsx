@@ -10,6 +10,7 @@ import Register from "./pages/Register";
 import Verify from "./pages/Verify";
 import Dashboard from "./pages/Dashboard";
 import ManageUsers from "./pages/ManageUsers";
+import Records from "./pages/Records";
 import RoleGuard from "./components/RoleGuard";
 
 const App = () => {
@@ -38,6 +39,18 @@ const App = () => {
             <Route
               path="/dashboard"
               element={isAuth ? <Dashboard /> : <Login />}
+            />
+            <Route
+              path="/records"
+              element={
+                isAuth ? (
+                  <RoleGuard roles={["analyst", "admin"]}>
+                    <Records />
+                  </RoleGuard>
+                ) : (
+                  <Login />
+                )
+              }
             />
             <Route
               path="/admin/users"
