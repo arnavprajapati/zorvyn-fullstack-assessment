@@ -32,7 +32,7 @@ export const createRecord = TryCatch(async (req, res) => {
 });
 
 export const getRecords = TryCatch(async (req, res) => {
-  const filter = { user: req.user._id };
+  const filter = { user: req.user._id, isDeleted: false };
 
   // filter by type
   if (req.query.type && ["income", "expense"].includes(req.query.type)) {
@@ -89,6 +89,7 @@ export const updateRecord = TryCatch(async (req, res) => {
   const record = await Record.findOne({
     _id: req.params.id,
     user: req.user._id,
+    isDeleted: false,
   });
 
   if (!record) {
@@ -112,14 +113,19 @@ export const updateRecord = TryCatch(async (req, res) => {
 });
 
 export const deleteRecord = TryCatch(async (req, res) => {
-  const record = await Record.findOneAndDelete({
+  const record = await Record.findOne({
     _id: req.params.id,
     user: req.user._id,
+    isDeleted: false,
   });
 
   if (!record) {
     return res.status(404).json({ message: "Record not found" });
   }
+
+  record.isDeleted = true;
+  record.deletedAt = new Date();
+  await record.save();
 
   res.json({ message: "Record deleted successfully" });
 });

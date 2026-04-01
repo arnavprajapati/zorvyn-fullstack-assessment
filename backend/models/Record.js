@@ -31,13 +31,20 @@ const schema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );
 
-// index for fast filtering by user + date range
-schema.index({ user: 1, date: -1 });
-schema.index({ user: 1, type: 1 });
-schema.index({ user: 1, category: 1 });
+schema.index({ user: 1, isDeleted: 1, date: -1 });
+schema.index({ user: 1, isDeleted: 1, type: 1 });
+schema.index({ user: 1, isDeleted: 1, category: 1 });
 
 export const Record = mongoose.model("Record", schema);

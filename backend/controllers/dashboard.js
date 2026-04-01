@@ -6,7 +6,7 @@ export const getSummary = TryCatch(async (req, res) => {
   const userId = new mongoose.Types.ObjectId(req.user._id.toString());
 
   const result = await Record.aggregate([
-    { $match: { user: userId } },
+    { $match: { user: userId, isDeleted: false } },
     {
       $group: {
         _id: null,
@@ -39,7 +39,7 @@ export const getCategoryTotals = TryCatch(async (req, res) => {
   const userId = new mongoose.Types.ObjectId(req.user._id.toString());
 
   const totals = await Record.aggregate([
-    { $match: { user: userId } },
+    { $match: { user: userId, isDeleted: false } },
     {
       $group: {
         _id: { category: "$category", type: "$type" },
@@ -66,7 +66,7 @@ export const getRecentActivity = TryCatch(async (req, res) => {
   const userId = req.user._id;
   const limit = Math.min(parseInt(req.query.limit) || 10, 50);
 
-  const recent = await Record.find({ user: userId })
+  const recent = await Record.find({ user: userId, isDeleted: false })
     .sort({ date: -1, createdAt: -1 })
     .limit(limit)
     .select("amount type category date notes");
@@ -87,6 +87,7 @@ export const getMonthlyTrends = TryCatch(async (req, res) => {
     {
       $match: {
         user: userId,
+        isDeleted: false,
         date: { $gte: startDate },
       },
     },
@@ -134,6 +135,7 @@ export const getWeeklyTrends = TryCatch(async (req, res) => {
     {
       $match: {
         user: userId,
+        isDeleted: false,
         date: { $gte: startDate },
       },
     },
