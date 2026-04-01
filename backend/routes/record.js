@@ -5,17 +5,17 @@ import {
   updateRecord,
   deleteRecord,
 } from "../controllers/record.js";
-import { isAuth } from "../middlewares/isAuth.js";
+import { isAuth, authorizeRoles } from "../middlewares/isAuth.js";
 import { verifyCSRFToken } from "../config/csrfMiddleware.js";
 
 const router = express.Router();
 
-// all record routes require authentication
 router.use(isAuth);
 
-router.post("/records", verifyCSRFToken, createRecord);
-router.get("/records", getRecords);
-router.put("/records/:id", verifyCSRFToken, updateRecord);
-router.delete("/records/:id", verifyCSRFToken, deleteRecord);
+router.get("/records", authorizeRoles("analyst", "admin"), getRecords);
+
+router.post("/records", authorizeRoles("admin"), verifyCSRFToken, createRecord);
+router.put("/records/:id", authorizeRoles("admin"), verifyCSRFToken, updateRecord);
+router.delete("/records/:id", authorizeRoles("admin"), verifyCSRFToken, deleteRecord);
 
 export default router;

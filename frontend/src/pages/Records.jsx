@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import api from "../apiIntercepter";
 import { Link } from "react-router-dom";
+import { AppData } from "../context/AppContext";
 
 const CATEGORIES = [
   "Salary",
@@ -26,6 +27,9 @@ const emptyForm = {
 };
 
 const Records = () => {
+  const { user } = AppData();
+  const isAdmin = user?.role === "admin";
+
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({
@@ -35,7 +39,6 @@ const Records = () => {
     pages: 0,
   });
 
-  // filters
   const [filters, setFilters] = useState({
     type: "",
     category: "",
@@ -43,7 +46,6 @@ const Records = () => {
     endDate: "",
   });
 
-  // form
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ ...emptyForm });
   const [editingId, setEditingId] = useState(null);
@@ -82,7 +84,6 @@ const Records = () => {
 
   const clearFilters = () => {
     setFilters({ type: "", category: "", startDate: "", endDate: "" });
-    // fetch after state update
     setTimeout(() => fetchRecords(1), 0);
   };
 
@@ -126,7 +127,6 @@ const Records = () => {
       } else {
         const { data } = await api.post("/api/v1/records", payload);
         toast.success(data.message);
-        // refresh to show new record in correct sorted position
         fetchRecords(pagination.page);
       }
       setShowForm(false);
@@ -153,7 +153,6 @@ const Records = () => {
     }
   };
 
-  // summary
   const totalIncome = records
     .filter((r) => r.type === "income")
     .reduce((sum, r) => sum + r.amount, 0);
@@ -163,7 +162,6 @@ const Records = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top bar */}
       <div className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div>
@@ -171,7 +169,9 @@ const Records = () => {
               Financial Records
             </h1>
             <p className="text-sm text-gray-500">
-              Manage your income and expenses
+              {isAdmin
+                ? "Manage your income and expenses"
+                : "View your income and expenses (read-only)"}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -181,18 +181,19 @@ const Records = () => {
             >
               ← Dashboard
             </Link>
-            <button
-              onClick={openCreateForm}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700"
-            >
-              + New Record
-            </button>
+            {isAdmin && (
+              <button
+                onClick={openCreateForm}
+                className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700"
+              >
+                + New Record
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
             <p className="text-sm font-medium text-gray-500">
@@ -222,7 +223,6 @@ const Records = () => {
           </div>
         </div>
 
-        {/* Filters */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
           <form
             onSubmit={handleFilter}
@@ -305,8 +305,7 @@ const Records = () => {
           </form>
         </div>
 
-        {/* Create / Edit Form */}
-        {showForm && (
+        {isAdmin && showForm && (
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-gray-800">
@@ -419,7 +418,6 @@ const Records = () => {
           </div>
         )}
 
-        {/* Records Table */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {loading ? (
             <div className="px-6 py-12 text-center text-gray-500">
@@ -446,9 +444,11 @@ const Records = () => {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Notes
                       </th>
-                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                      </th>
+                      {isAdmin && (
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Actions
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
@@ -468,7 +468,9 @@ const Records = () => {
                                 : "bg-red-100 text-red-800"
                             }`}
                           >
-                            {record.type === "income" ? "↑ Income" : "↓ Expense"}
+                            {record.type === "income"
+                              ? "↑ Income"
+                              : "↓ Expense"}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
@@ -487,33 +489,36 @@ const Records = () => {
                         <td className="px-6 py-4 text-sm text-gray-500 max-w-[200px] truncate">
                           {record.notes || "—"}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right">
-                          <div className="flex justify-end gap-3">
-                            <button
-                              onClick={() => openEditForm(record)}
-                              disabled={actionLoading === record._id}
-                              className="text-sm text-indigo-600 hover:text-indigo-800 font-medium disabled:opacity-50"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => handleDelete(record._id)}
-                              disabled={actionLoading === record._id}
-                              className="text-sm text-red-600 hover:text-red-800 font-medium disabled:opacity-50"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </td>
+                        {isAdmin && (
+                          <td className="px-6 py-4 whitespace-nowrap text-right">
+                            <div className="flex justify-end gap-3">
+                              <button
+                                onClick={() => openEditForm(record)}
+                                disabled={actionLoading === record._id}
+                                className="text-sm text-indigo-600 hover:text-indigo-800 font-medium disabled:opacity-50"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                onClick={() => handleDelete(record._id)}
+                                disabled={actionLoading === record._id}
+                                className="text-sm text-red-600 hover:text-red-800 font-medium disabled:opacity-50"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     ))}
                     {records.length === 0 && (
                       <tr>
                         <td
-                          colSpan="6"
+                          colSpan={isAdmin ? 6 : 5}
                           className="px-6 py-12 text-center text-gray-500"
                         >
-                          No records found. Click "+ New Record" to add one.
+                          No records found.
+                          {isAdmin && ' Click "+ New Record" to add one.'}
                         </td>
                       </tr>
                     )}
@@ -521,7 +526,6 @@ const Records = () => {
                 </table>
               </div>
 
-              {/* Pagination */}
               {pagination.pages > 1 && (
                 <div className="bg-gray-50 px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <p className="text-sm text-gray-500">
