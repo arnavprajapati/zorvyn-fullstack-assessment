@@ -75,8 +75,8 @@ A complete financial records management platform with role-based access control,
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/arnavprajapati/zorvyn-fullstack-assessment.git
-cd zorvyn-fullstack-assessment
+git clone https://github.com/arnavprajapati/fintrack-web.git
+cd fintrack-web
 ```
 
 ### 2. Backend setup
